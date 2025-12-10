@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trung Tâm Kiểm Tra Trực Tuyến</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --sidebar-bg: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-color: #3b82f6;
+            --accent-hover: #2563eb;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --border-color: #334155;
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 300px;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+            flex-shrink: 0;
+            transition: width 0.3s ease;
+        }
+
+        .sidebar-header {
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar-header p {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .test-nav {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .test-nav ul {
+            list-style: none;
+        }
+
+        .test-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .test-btn {
+            width: 100%;
+            text-align: left;
+            padding: 0.75rem 1rem;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 0.5rem;
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .test-btn:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+        }
+
+        .test-btn.active {
+            background-color: rgba(59, 130, 246, 0.15);
+            color: var(--accent-color);
+            border-color: rgba(59, 130, 246, 0.3);
+            font-weight: 500;
+        }
+
+        .test-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .test-btn.active .test-number {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .sidebar-footer p {
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+            background: radial-gradient(circle at top right, #1e293b 0%, #0f172a 40%);
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding: 1rem 1.5rem;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 1rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .content-header h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            background-color: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .iframe-container {
+            flex: 1;
+            position: relative;
+            background: var(--card-bg);
+            border-radius: 1rem;
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow-lg);
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: none;
+            /* Hidden by default until loaded */
+        }
+
+        iframe.active {
+            display: block;
+        }
+
+        .placeholder-state {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .placeholder-content {
+            max-width: 400px;
+            padding: 2rem;
+        }
+
+        .icon-placeholder {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            opacity: 0.5;
+        }
+
+        .placeholder-content h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .placeholder-content p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .app-container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                max-height: 200px;
+                padding: 1rem;
+            }
+
+            .sidebar-header {
+                margin-bottom: 0.5rem;
+                padding-bottom: 0.5rem;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .sidebar-header p {
+                display: none;
+            }
+
+            .sidebar-footer {
+                display: none;
+            }
+
+            .main-content {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>Test Center</h1>
+                <p>Hệ thống bài kiểm tra</p>
+            </div>
+            <nav class="test-nav">
+                <ul id="test-list">
+                    <!-- Javascript will populate this list -->
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <p>© 2025 Testing Dashboard</p>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="content-header">
+                <h2 id="current-test-title">Chọn bài kiểm tra</h2>
+                <div class="status-badge">Ready</div>
+            </div>
+            <div class="iframe-container">
+                <div id="placeholder" class="placeholder-state">
+                    <div class="placeholder-content">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+                            class="icon-placeholder">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                            <polyline points="10 9 9 9 8 9"></polyline>
+                        </svg>
+                        <h3>Chào mừng bạn</h3>
+                        <p>Vui lòng chọn một bài kiểm tra từ danh sách bên trái để bắt đầu.</p>
+                    </div>
+                </div>
+                <iframe id="test-frame" src="" frameborder="0" marginheight="0" marginwidth="0">Đang tải...</iframe>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const testLinks = [
+            "https://forms.gle/NJGTa73vaXNxVZF88",
+            "https://forms.gle/fKhGfFcqH8zprACJ9",
+            "https://forms.gle/JZ9tstzzoAkQkzAe7",
+            "https://forms.gle/ik5wvpSrosY2L4jA6",
+            "https://forms.gle/fc2SopK6GLX99cHN8",
+            "https://forms.gle/jU6FV1n352sojp4r5",
+            "https://forms.gle/fQwokqgPF9qQupbv8",
+            "https://forms.gle/cYwF1vEDmM9xzKYN6",
+            "https://forms.gle/PwTC3JingBAdAiWj8"
+        ];
+
+        const testList = document.getElementById('test-list');
+        const testFrame = document.getElementById('test-frame');
+        const placeholder = document.getElementById('placeholder');
+        const currentTestTitle = document.getElementById('current-test-title');
+
+        function init() {
+            testLinks.forEach((link, index) => {
+                const li = document.createElement('li');
+                li.className = 'test-item';
+
+                const button = document.createElement('button');
+                button.className = 'test-btn';
+                button.innerHTML = `
+                    <span class="test-number">${index + 1}</span>
+                    <span>Bài kiểm tra số ${index + 1}</span>
+                `;
+
+                button.addEventListener('click', () => loadTest(link, index, button));
+
+                li.appendChild(button);
+                testList.appendChild(li);
+            });
+        }
+
+        function loadTest(url, index, button) {
+            // Update active state in sidebar
+            document.querySelectorAll('.test-btn').forEach(btn => btn.classList.remove('active'));
+            button.classList.add('active');
+
+            // Update title
+            currentTestTitle.textContent = `Bài kiểm tra số ${index + 1}`;
+
+            // Hide placeholder, show iframe
+            placeholder.style.display = 'none';
+            testFrame.classList.add('active');
+
+            // Load URL
+            testFrame.src = url;
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+
+</html>
