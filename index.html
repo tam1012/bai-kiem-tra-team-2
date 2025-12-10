@@ -290,6 +290,112 @@
                 padding: 1rem;
             }
         }
+
+        /* Timer Styles */
+        .timer-badge {
+            font-family: 'Courier New', monospace;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #34d399;
+            background-color: rgba(16, 185, 129, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            min-width: 100px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .timer-badge.warning {
+            color: #facc15;
+            background-color: rgba(250, 204, 21, 0.1);
+            border-color: rgba(250, 204, 21, 0.2);
+        }
+
+        .timer-badge.danger {
+            color: #f87171;
+            background-color: rgba(248, 113, 113, 0.1);
+            border-color: rgba(248, 113, 113, 0.2);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        /* Timeout Overlay */
+        .timeout-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .timeout-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .timeout-content {
+            text-align: center;
+            background: var(--sidebar-bg);
+            padding: 3rem;
+            border-radius: 1rem;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            max-width: 400px;
+        }
+
+        .icon-timeout {
+            color: #f87171;
+            margin-bottom: 1.5rem;
+        }
+
+        .timeout-content h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .timeout-content p {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .retry-btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .retry-btn:hover {
+            background-color: var(--accent-hover);
+        }
     </style>
 </head>
 
@@ -313,7 +419,7 @@
         <main class="main-content">
             <div class="content-header">
                 <h2 id="current-test-title">Chọn bài kiểm tra</h2>
-                <div class="status-badge">Ready</div>
+                <div id="timer" class="timer-badge">05:00</div>
             </div>
             <div class="iframe-container">
                 <div id="placeholder" class="placeholder-state">
@@ -332,27 +438,47 @@
                     </div>
                 </div>
                 <iframe id="test-frame" src="" frameborder="0" marginheight="0" marginwidth="0">Đang tải...</iframe>
+
+                <div id="timeout-overlay" class="timeout-overlay">
+                    <div class="timeout-content">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="icon-timeout">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                        <h3>Hết Giờ!</h3>
+                        <p>Thời gian làm bài 5 phút đã kết thúc.</p>
+                        <button onclick="location.reload()" class="retry-btn">Quay lại</button>
+                    </div>
+                </div>
             </div>
         </main>
     </div>
 
     <script>
+        // Links are encoded to prevent casual inspection
         const testLinks = [
-            "https://forms.gle/NJGTa73vaXNxVZF88",
-            "https://forms.gle/fKhGfFcqH8zprACJ9",
-            "https://forms.gle/JZ9tstzzoAkQkzAe7",
-            "https://forms.gle/ik5wvpSrosY2L4jA6",
-            "https://forms.gle/fc2SopK6GLX99cHN8",
-            "https://forms.gle/jU6FV1n352sojp4r5",
-            "https://forms.gle/fQwokqgPF9qQupbv8",
-            "https://forms.gle/cYwF1vEDmM9xzKYN6",
-            "https://forms.gle/PwTC3JingBAdAiWj8"
+            "aHR0cHM6Ly9mb3Jtcy5nbGUvTkpHVGE3M3ZhWE54VlpGODg=",
+            "aHR0cHM6Ly9mb3Jtcy5nbGUvZktoR2ZGY3FIOHpwckFDSjk=",
+            "aHR0cHM6Ly9mb3Jtcy5nbGUvSlo5dHN0enpvQWtRa3pBZTc=",
+            "aHR0cHM6Ly9mb3Jtcy5nbGUvaWs1d3ZwU3Jvc1kyTDRqQTY=",
+            "aHR0cHM6Ly9mb3Jtcy5nbGUvZmMyU29wSzZHTFg5OWNITjg=",
+            "aHR0cHM6Ly9mb3Jtcy5nbGUvalU2RlYxbjM1MnNvanA0cjU=",
+            "aHR0cHM6Ly9mb3Jtcy5nbGUvZlF3b2txZ1BGOXFRdXBidjg=",
+            "aHR0cHM6Ly9mb3Jtcy5nbGUvY1l3RjF2RURtTTl4ektZTjY=",
+            "aHR0cHM6Ly9mb3Jtcy5nbGUvUHdUQzNKaW5nQkFkQWlXajg="
         ];
 
         const testList = document.getElementById('test-list');
         const testFrame = document.getElementById('test-frame');
         const placeholder = document.getElementById('placeholder');
         const currentTestTitle = document.getElementById('current-test-title');
+        const timerDisplay = document.getElementById('timer');
+        const timeoutOverlay = document.getElementById('timeout-overlay');
+
+        let timerInterval;
+        const TIME_LIMIT = 5 * 60; // 5 minutes
 
         function init() {
             testLinks.forEach((link, index) => {
@@ -373,7 +499,10 @@
             });
         }
 
-        function loadTest(url, index, button) {
+        function loadTest(encodedUrl, index, button) {
+            // Decode URL
+            const url = atob(encodedUrl);
+
             // Update active state in sidebar
             document.querySelectorAll('.test-btn').forEach(btn => btn.classList.remove('active'));
             button.classList.add('active');
@@ -387,6 +516,46 @@
 
             // Load URL
             testFrame.src = url;
+
+            // Start Timer
+            startTimer();
+        }
+
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+
+            // Reset UI
+            timeoutOverlay.classList.remove('active');
+            timerDisplay.className = 'timer-badge';
+
+            let timeLeft = TIME_LIMIT;
+            updateTimerDisplay(timeLeft);
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay(timeLeft);
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    endTest();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+            timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+
+            if (seconds <= 60) {
+                timerDisplay.classList.add('danger');
+            } else if (seconds <= 120) {
+                timerDisplay.classList.add('warning');
+            }
+        }
+
+        function endTest() {
+            timeoutOverlay.classList.add('active');
         }
 
         // Initialize the app
